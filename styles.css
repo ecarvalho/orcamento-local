@@ -364,11 +364,23 @@ input:focus {
 }
 
 @media (max-width: 800px) {
-  .hero,
-  .budget-header,
   .section-heading {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .hero,
+  .budget-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .hero-actions,
+  .budget-actions {
+    justify-self: end;
+    align-self: start;
+    flex-wrap: nowrap;
   }
 
   .grid-two,
