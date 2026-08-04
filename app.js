@@ -13,6 +13,8 @@ const totalRemaining = document.getElementById("totalRemaining");
 const importCsvButton = document.getElementById("importCsvButton");
 const importCsvInput = document.getElementById("importCsvInput");
 const exportCsvButton = document.getElementById("exportCsvButton");
+const openCreateBudgetDialogButton = document.getElementById("openCreateBudgetDialogButton");
+const createBudgetDialog = document.getElementById("createBudgetDialog");
 const editDialog = document.getElementById("editDialog");
 const editForm = document.getElementById("editForm");
 const editDialogTitle = document.getElementById("editDialogTitle");
@@ -21,6 +23,7 @@ const editTextInput = document.getElementById("editTextInput");
 const editAmountLabel = document.getElementById("editAmountLabel");
 const editAmountInput = document.getElementById("editAmountInput");
 const cancelEditButton = document.getElementById("cancelEditButton");
+const cancelCreateBudgetButton = document.getElementById("cancelCreateBudgetButton");
 
 const moneyFormatter = new Intl.NumberFormat("pt-BR", {
 	style: "currency",
@@ -32,6 +35,7 @@ const iconMarkup = {
 	"trash-2": `<svg class="lucide lucide-trash-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>`,
 	upload: `<svg class="lucide lucide-upload" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>`,
 	download: `<svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>`,
+	plus: `<svg class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>`,
 };
 
 const appState = {
@@ -39,6 +43,7 @@ const appState = {
 };
 
 let editContext = null;
+let forcedOpenBudgetId = null;
 
 upgradeIconButtons(document);
 
@@ -76,7 +81,21 @@ budgetForm.addEventListener("submit", (event) => {
 	});
 
 	budgetForm.reset();
+	createBudgetDialog.close();
 	saveAndRender();
+});
+
+openCreateBudgetDialogButton.addEventListener("click", () => {
+	createBudgetDialog.showModal();
+	budgetNameInput.focus();
+});
+
+cancelCreateBudgetButton.addEventListener("click", () => {
+	createBudgetDialog.close();
+});
+
+createBudgetDialog.addEventListener("close", () => {
+	budgetForm.reset();
 });
 
 budgetList.addEventListener("submit", (event) => {
@@ -109,6 +128,7 @@ budgetList.addEventListener("submit", (event) => {
 	});
 
 	form.reset();
+	forcedOpenBudgetId = budgetId;
 	saveAndRender();
 });
 
@@ -256,7 +276,7 @@ exportCsvButton.addEventListener("click", () => {
 
 if ("serviceWorker" in navigator) {
 	window.addEventListener("load", () => {
-		navigator.serviceWorker.register("sw.js?v=10").catch(() => {
+		navigator.serviceWorker.register("sw.js?v=13").catch(() => {
 			// Ignorado: o app continua funcionando sem cache offline.
 		});
 	});
@@ -359,6 +379,13 @@ function closeEditDialog() {
 }
 
 function render() {
+	const openBudgetIds = new Set(
+		Array.from(budgetList.querySelectorAll("details.budget-card[open]")).map((card) => card.dataset.budgetId)
+	);
+	if (forcedOpenBudgetId) {
+		openBudgetIds.add(forcedOpenBudgetId);
+	}
+
 	budgetList.innerHTML = "";
 
 	const totals = appState.budgets.reduce(
@@ -379,8 +406,12 @@ function render() {
 	emptyState.classList.toggle("hidden", appState.budgets.length > 0);
 
 	for (const budget of appState.budgets) {
-		budgetList.appendChild(renderBudgetCard(budget));
+		const card = renderBudgetCard(budget);
+		card.open = openBudgetIds.has(budget.id);
+		budgetList.appendChild(card);
 	}
+
+	forcedOpenBudgetId = null;
 }
 
 function renderBudgetCard(budget) {
