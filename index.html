@@ -20,8 +20,14 @@
         </div>
         <div class="hero-actions">
           <input id="importCsvInput" class="hidden-input" type="file" accept=".csv,text/csv" />
-          <button id="importCsvButton" class="secondary-button" type="button">Importar CSV</button>
-          <button id="exportCsvButton" class="secondary-button" type="button">Exportar CSV</button>
+          <button id="importCsvButton" class="secondary-button icon-button" type="button" title="Importar CSV" aria-label="Importar CSV">
+            <span class="sr-only">Importar CSV</span>
+            <span data-icon="upload" aria-hidden="true"></span>
+          </button>
+          <button id="exportCsvButton" class="secondary-button icon-button" type="button" title="Exportar CSV" aria-label="Exportar CSV">
+            <span class="sr-only">Exportar CSV</span>
+            <span data-icon="download" aria-hidden="true"></span>
+          </button>
         </div>
       </header>
 
@@ -34,7 +40,7 @@
           </label>
           <label>
             Valor total disponível
-            <input id="budgetLimit" type="number" min="0" step="0.01" placeholder="0,00" required />
+            <input id="budgetLimit" class="decimal-mask" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" required />
           </label>
           <button type="submit">Adicionar orçamento</button>
         </form>
@@ -76,8 +82,14 @@
             <p class="budget-meta"></p>
           </div>
           <div class="budget-actions">
-            <button class="secondary-button edit-budget-button" type="button">Editar</button>
-            <button class="danger-button remove-budget-button" type="button">Excluir</button>
+            <button class="secondary-button icon-button edit-budget-button" type="button" title="Editar orçamento" aria-label="Editar orçamento">
+              <span class="sr-only">Editar orçamento</span>
+              <span data-icon="pencil" aria-hidden="true"></span>
+            </button>
+            <button class="danger-button icon-button remove-budget-button" type="button" title="Excluir orçamento" aria-label="Excluir orçamento">
+              <span class="sr-only">Excluir orçamento</span>
+              <span data-icon="trash-2" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
 
@@ -104,7 +116,7 @@
           </label>
           <label>
             Valor
-            <input class="expense-amount" type="number" min="0" step="0.01" placeholder="0,00" required />
+            <input class="expense-amount decimal-mask" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" required />
           </label>
           <button type="submit">Adicionar gasto</button>
         </form>
@@ -126,7 +138,7 @@
         </label>
         <label>
           <span id="editAmountLabel">Valor</span>
-          <input id="editAmountInput" type="number" min="0" step="0.01" required />
+          <input id="editAmountInput" class="decimal-mask" type="text" inputmode="numeric" autocomplete="off" required />
         </label>
         <div class="dialog-actions">
           <button id="cancelEditButton" class="secondary-button" type="button">Cancelar</button>
@@ -135,6 +147,6 @@
       </form>
     </dialog>
 
-    <script src="app.js" type="module"></script>
+    <script src="app.js?v=8" type="module"></script>
   </body>
 </html>
