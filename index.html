@@ -7,7 +7,7 @@
     <meta name="description" content="Gestão simples de orçamento com armazenamento local e exportação CSV." />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="styles.css?v=15" />
     <title>Orçamento PWA</title>
   </head>
   <body>
@@ -101,21 +101,14 @@
             </div>
           </div>
 
-          <form class="expense-form">
-            <h4>Adicionar gasto</h4>
-            <label>
-              Descrição
-              <input class="expense-description" type="text" maxlength="100" placeholder="Ex: tinta e pincel" required />
-            </label>
-            <label>
-              Valor
-              <input class="expense-amount decimal-mask" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" required />
-            </label>
-            <button type="submit">Adicionar gasto</button>
-          </form>
-
           <div class="expense-list-wrapper">
-            <h4>Gastos</h4>
+            <div class="expense-list-heading">
+              <h4>Gastos</h4>
+              <button class="secondary-button icon-button open-create-expense-dialog-button" type="button" title="Novo gasto" aria-label="Novo gasto">
+                <span class="sr-only">Novo gasto</span>
+                <span data-icon="plus" aria-hidden="true"></span>
+              </button>
+            </div>
             <ul class="expense-list"></ul>
             <p class="budget-empty-expenses">Nenhum gasto lançado.</p>
           </div>
@@ -159,6 +152,24 @@
       </form>
     </dialog>
 
-    <script src="app.js?v=13" type="module"></script>
+    <dialog id="createExpenseDialog" class="edit-dialog">
+      <form id="createExpenseForm" class="edit-form">
+        <h2>Novo gasto</h2>
+        <label>
+          Descrição
+          <input id="createExpenseDescription" type="text" maxlength="100" placeholder="Ex: tinta e pincel" required />
+        </label>
+        <label>
+          Valor
+          <input id="createExpenseAmount" class="decimal-mask" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" required />
+        </label>
+        <div class="dialog-actions">
+          <button id="cancelCreateExpenseButton" class="secondary-button" type="button">Cancelar</button>
+          <button type="submit">Adicionar gasto</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js?v=15" type="module"></script>
   </body>
 </html>

@@ -15,6 +15,10 @@ const importCsvInput = document.getElementById("importCsvInput");
 const exportCsvButton = document.getElementById("exportCsvButton");
 const openCreateBudgetDialogButton = document.getElementById("openCreateBudgetDialogButton");
 const createBudgetDialog = document.getElementById("createBudgetDialog");
+const createExpenseDialog = document.getElementById("createExpenseDialog");
+const createExpenseForm = document.getElementById("createExpenseForm");
+const createExpenseDescriptionInput = document.getElementById("createExpenseDescription");
+const createExpenseAmountInput = document.getElementById("createExpenseAmount");
 const editDialog = document.getElementById("editDialog");
 const editForm = document.getElementById("editForm");
 const editDialogTitle = document.getElementById("editDialogTitle");
@@ -24,6 +28,7 @@ const editAmountLabel = document.getElementById("editAmountLabel");
 const editAmountInput = document.getElementById("editAmountInput");
 const cancelEditButton = document.getElementById("cancelEditButton");
 const cancelCreateBudgetButton = document.getElementById("cancelCreateBudgetButton");
+const cancelCreateExpenseButton = document.getElementById("cancelCreateExpenseButton");
 
 const moneyFormatter = new Intl.NumberFormat("pt-BR", {
 	style: "currency",
@@ -44,6 +49,7 @@ const appState = {
 
 let editContext = null;
 let forcedOpenBudgetId = null;
+let createExpenseBudgetId = null;
 
 upgradeIconButtons(document);
 
@@ -56,6 +62,10 @@ budgetList.addEventListener("input", (event) => {
 	if (input) {
 		applyDecimalMask(input);
 	}
+});
+
+createExpenseAmountInput.addEventListener("input", () => {
+	applyDecimalMask(createExpenseAmountInput);
 });
 
 editAmountInput.addEventListener("input", () => {
@@ -98,18 +108,11 @@ createBudgetDialog.addEventListener("close", () => {
 	budgetForm.reset();
 });
 
-budgetList.addEventListener("submit", (event) => {
-	const form = event.target.closest(".expense-form");
-	if (!form) {
-		return;
-	}
-
+createExpenseForm.addEventListener("submit", (event) => {
 	event.preventDefault();
-
-	const card = form.closest(".budget-card");
-	const budgetId = card?.dataset.budgetId;
-	const description = form.querySelector(".expense-description").value.trim();
-	const amount = parseDecimalValue(form.querySelector(".expense-amount").value);
+	const budgetId = createExpenseBudgetId;
+	const description = createExpenseDescriptionInput.value.trim();
+	const amount = parseDecimalValue(createExpenseAmountInput.value);
 
 	if (!budgetId || !description || !Number.isFinite(amount) || amount < 0) {
 		return;
@@ -127,12 +130,36 @@ budgetList.addEventListener("submit", (event) => {
 		createdAt: new Date().toISOString(),
 	});
 
-	form.reset();
+	createExpenseDialog.close();
 	forcedOpenBudgetId = budgetId;
 	saveAndRender();
 });
 
+cancelCreateExpenseButton.addEventListener("click", () => {
+	createExpenseDialog.close();
+});
+
+createExpenseDialog.addEventListener("close", () => {
+	createExpenseForm.reset();
+	createExpenseBudgetId = null;
+});
+
 budgetList.addEventListener("click", (event) => {
+	const openCreateExpenseButton = event.target.closest(".open-create-expense-dialog-button");
+	if (openCreateExpenseButton) {
+		const budgetCard = openCreateExpenseButton.closest(".budget-card");
+		const budgetId = budgetCard?.dataset.budgetId;
+		const budget = appState.budgets.find((item) => item.id === budgetId);
+		if (!budget) {
+			return;
+		}
+
+		createExpenseBudgetId = budget.id;
+		createExpenseDialog.showModal();
+		createExpenseDescriptionInput.focus();
+		return;
+	}
+
 	const editButton = event.target.closest(".edit-budget-button");
 	if (editButton) {
 		const card = editButton.closest(".budget-card");
@@ -276,7 +303,7 @@ exportCsvButton.addEventListener("click", () => {
 
 if ("serviceWorker" in navigator) {
 	window.addEventListener("load", () => {
-		navigator.serviceWorker.register("sw.js?v=13").catch(() => {
+		navigator.serviceWorker.register("sw.js?v=15").catch(() => {
 			// Ignorado: o app continua funcionando sem cache offline.
 		});
 	});

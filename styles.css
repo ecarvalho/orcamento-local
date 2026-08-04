@@ -327,13 +327,6 @@ input:focus {
   gap: 0.75rem;
 }
 
-.expense-form {
-  display: grid;
-  gap: 0.75rem;
-  padding-top: 0.25rem;
-}
-
-.expense-form h4,
 .expense-list-wrapper h4 {
   margin-bottom: 0.25rem;
 }
@@ -341,6 +334,17 @@ input:focus {
 .expense-list-wrapper {
   display: grid;
   gap: 0.65rem;
+}
+
+.expense-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.expense-list-heading h4 {
+  margin-bottom: 0;
 }
 
 .expense-list {
