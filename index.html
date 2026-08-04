@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="description" content="Gestão simples de orçamento com armazenamento local e exportação CSV." />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Orçamento PWA</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">PWA local</p>
+          <h1>Orçamento</h1>
+          <p class="subtitle">Cadastre orçamentos, adicione gastos e exporte tudo em CSV.</p>
+        </div>
+        <div class="hero-actions">
+          <input id="importCsvInput" class="hidden-input" type="file" accept=".csv,text/csv" />
+          <button id="importCsvButton" class="secondary-button" type="button">Importar CSV</button>
+          <button id="exportCsvButton" class="secondary-button" type="button">Exportar CSV</button>
+        </div>
+      </header>
+
+      <section class="panel grid-two">
+        <form id="budgetForm" class="card form-card">
+          <h2>Novo orçamento</h2>
+          <label>
+            Nome
+            <input id="budgetName" type="text" maxlength="80" placeholder="Ex: Reforma da cozinha" required />
+          </label>
+          <label>
+            Valor total disponível
+            <input id="budgetLimit" type="number" min="0" step="0.01" placeholder="0,00" required />
+          </label>
+          <button type="submit">Adicionar orçamento</button>
+        </form>
+
+        <section class="card summary-card">
+          <h2>Resumo</h2>
+          <div class="summary-grid">
+            <div>
+              <span>Total disponível</span>
+              <strong id="totalAvailable">R$ 0,00</strong>
+            </div>
+            <div>
+              <span>Total gasto</span>
+              <strong id="totalSpent">R$ 0,00</strong>
+            </div>
+            <div>
+              <span>Saldo restante</span>
+              <strong id="totalRemaining">R$ 0,00</strong>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <h2>Orçamentos</h2>
+          <span id="budgetCount">0 itens</span>
+        </div>
+        <div id="budgetList" class="budget-list"></div>
+        <p id="emptyState" class="empty-state">Nenhum orçamento cadastrado ainda.</p>
+      </section>
+    </main>
+
+    <template id="budgetTemplate">
+      <article class="card budget-card">
+        <div class="budget-header">
+          <div>
+            <h3 class="budget-title"></h3>
+            <p class="budget-meta"></p>
+          </div>
+          <div class="budget-actions">
+            <button class="secondary-button edit-budget-button" type="button">Editar</button>
+            <button class="danger-button remove-budget-button" type="button">Excluir</button>
+          </div>
+        </div>
+
+        <div class="budget-stats">
+          <div>
+            <span>Disponível</span>
+            <strong class="budget-limit"></strong>
+          </div>
+          <div>
+            <span>Gasto</span>
+            <strong class="budget-spent"></strong>
+          </div>
+          <div>
+            <span>Saldo</span>
+            <strong class="budget-remaining"></strong>
+          </div>
+        </div>
+
+        <form class="expense-form">
+          <h4>Adicionar gasto</h4>
+          <label>
+            Descrição
+            <input class="expense-description" type="text" maxlength="100" placeholder="Ex: tinta e pincel" required />
+          </label>
+          <label>
+            Valor
+            <input class="expense-amount" type="number" min="0" step="0.01" placeholder="0,00" required />
+          </label>
+          <button type="submit">Adicionar gasto</button>
+        </form>
+
+        <div class="expense-list-wrapper">
+          <h4>Gastos</h4>
+          <ul class="expense-list"></ul>
+          <p class="budget-empty-expenses">Nenhum gasto lançado.</p>
+        </div>
+      </article>
+    </template>
+
+    <dialog id="editDialog" class="edit-dialog">
+      <form id="editForm" class="edit-form">
+        <h2 id="editDialogTitle">Editar item</h2>
+        <label>
+          <span id="editTextLabel">Nome</span>
+          <input id="editTextInput" type="text" maxlength="100" required />
+        </label>
+        <label>
+          <span id="editAmountLabel">Valor</span>
+          <input id="editAmountInput" type="number" min="0" step="0.01" required />
+        </label>
+        <div class="dialog-actions">
+          <button id="cancelEditButton" class="secondary-button" type="button">Cancelar</button>
+          <button type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
