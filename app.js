@@ -19,6 +19,7 @@ const createExpenseDialog = document.getElementById("createExpenseDialog");
 const createExpenseForm = document.getElementById("createExpenseForm");
 const createExpenseDescriptionInput = document.getElementById("createExpenseDescription");
 const createExpenseAmountInput = document.getElementById("createExpenseAmount");
+const createExpenseDateInput = document.getElementById("createExpenseDate");
 const editDialog = document.getElementById("editDialog");
 const editForm = document.getElementById("editForm");
 const editDialogTitle = document.getElementById("editDialogTitle");
@@ -26,6 +27,8 @@ const editTextLabel = document.getElementById("editTextLabel");
 const editTextInput = document.getElementById("editTextInput");
 const editAmountLabel = document.getElementById("editAmountLabel");
 const editAmountInput = document.getElementById("editAmountInput");
+const editDateField = document.getElementById("editDateField");
+const editDateInput = document.getElementById("editDateInput");
 const cancelEditButton = document.getElementById("cancelEditButton");
 const cancelCreateBudgetButton = document.getElementById("cancelCreateBudgetButton");
 const cancelCreateExpenseButton = document.getElementById("cancelCreateExpenseButton");
@@ -113,8 +116,9 @@ createExpenseForm.addEventListener("submit", (event) => {
 	const budgetId = createExpenseBudgetId;
 	const description = createExpenseDescriptionInput.value.trim();
 	const amount = parseDecimalValue(createExpenseAmountInput.value);
+    const expenseDate = createExpenseDateInput.value;
 
-	if (!budgetId || !description || !Number.isFinite(amount) || amount < 0) {
+	if (!budgetId || !description || !Number.isFinite(amount) || amount < 0 || !expenseDate) {
 		return;
 	}
 
@@ -127,7 +131,7 @@ createExpenseForm.addEventListener("submit", (event) => {
 		id: crypto.randomUUID(),
 		description,
 		amount,
-		createdAt: new Date().toISOString(),
+		createdAt: toStoredDate(expenseDate),
 	});
 
 	createExpenseDialog.close();
@@ -155,6 +159,7 @@ budgetList.addEventListener("click", (event) => {
 		}
 
 		createExpenseBudgetId = budget.id;
+		createExpenseDateInput.value = getTodayInputDate();
 		createExpenseDialog.showModal();
 		createExpenseDescriptionInput.focus();
 		return;
@@ -251,9 +256,14 @@ editForm.addEventListener("submit", (event) => {
 		if (!budget || !expense) {
 			return;
 		}
+		if (!editDateInput.value) {
+			window.alert("Informe uma data válida.");
+			return;
+		}
 
 		expense.description = textValue;
 		expense.amount = amountValue;
+		expense.createdAt = toStoredDate(editDateInput.value);
 	}
 
 	closeEditDialog();
@@ -303,7 +313,7 @@ exportCsvButton.addEventListener("click", () => {
 
 if ("serviceWorker" in navigator) {
 	window.addEventListener("load", () => {
-		navigator.serviceWorker.register("sw.js?v=15").catch(() => {
+		navigator.serviceWorker.register("sw.js?v=16").catch(() => {
 			// Ignorado: o app continua funcionando sem cache offline.
 		});
 	});
@@ -380,6 +390,9 @@ function openBudgetEditDialog(budget) {
 	editDialogTitle.textContent = "Editar orçamento";
 	editTextLabel.textContent = "Nome";
 	editAmountLabel.textContent = "Valor total disponível";
+	editDateField.classList.add("hidden");
+	editDateInput.required = false;
+	editDateInput.value = "";
 	editTextInput.maxLength = 80;
 	editTextInput.value = budget.name;
 	editAmountInput.value = formatDecimalNumber(budget.limit);
@@ -392,6 +405,9 @@ function openExpenseEditDialog(budget, expense) {
 	editDialogTitle.textContent = "Editar gasto";
 	editTextLabel.textContent = "Descrição";
 	editAmountLabel.textContent = "Valor do gasto";
+	editDateField.classList.remove("hidden");
+	editDateInput.required = true;
+	editDateInput.value = toDateInputValue(expense.createdAt);
 	editTextInput.maxLength = 100;
 	editTextInput.value = expense.description;
 	editAmountInput.value = formatDecimalNumber(expense.amount);
@@ -402,7 +418,27 @@ function openExpenseEditDialog(budget, expense) {
 function closeEditDialog() {
 	editContext = null;
 	editForm.reset();
+	editDateField.classList.add("hidden");
+	editDateInput.required = false;
 	editDialog.close();
+}
+
+function getTodayInputDate() {
+	return toDateInputValue(new Date().toISOString());
+}
+
+function toDateInputValue(value) {
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		const now = new Date();
+		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+	}
+
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function toStoredDate(dateValue) {
+	return `${dateValue}T12:00:00`;
 }
 
 function render() {

@@ -1,5 +1,5 @@
-const CACHE_NAME = "orcamento-pwa-v9";
-const ASSETS = ["./", "./index.html", "./styles.css?v=15", "./app.js?v=15", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "orcamento-pwa-v10";
+const ASSETS = ["./", "./index.html", "./styles.css?v=16", "./app.js?v=16", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

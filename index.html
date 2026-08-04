@@ -7,7 +7,7 @@
     <meta name="description" content="Gestão simples de orçamento com armazenamento local e exportação CSV." />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=15" />
+    <link rel="stylesheet" href="styles.css?v=16" />
     <title>Orçamento PWA</title>
   </head>
   <body>
@@ -127,6 +127,10 @@
           <span id="editAmountLabel">Valor</span>
           <input id="editAmountInput" class="decimal-mask" type="text" inputmode="numeric" autocomplete="off" required />
         </label>
+        <label id="editDateField" class="hidden">
+          <span id="editDateLabel">Data</span>
+          <input id="editDateInput" type="date" />
+        </label>
         <div class="dialog-actions">
           <button id="cancelEditButton" class="secondary-button" type="button">Cancelar</button>
           <button type="submit">Salvar</button>
@@ -163,6 +167,10 @@
           Valor
           <input id="createExpenseAmount" class="decimal-mask" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" required />
         </label>
+        <label>
+          Data
+          <input id="createExpenseDate" type="date" required />
+        </label>
         <div class="dialog-actions">
           <button id="cancelCreateExpenseButton" class="secondary-button" type="button">Cancelar</button>
           <button type="submit">Adicionar gasto</button>
@@ -170,6 +178,6 @@
       </form>
     </dialog>
 
-    <script src="app.js?v=15" type="module"></script>
+    <script src="app.js?v=16" type="module"></script>
   </body>
 </html>
